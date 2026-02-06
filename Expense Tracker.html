@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Expense Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      transition: background 0.3s ease;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .theme-purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .theme-ocean { background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%); }
+    .theme-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .theme-sunset { background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%); }
+    .theme-rose { background: linear-gradient(135deg, #ee9ca7 0%, #ffdde1 100%); }
+    .theme-navy { background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); }
+    .theme-orange { background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%); }
+    .theme-mint { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      padding: 40px 20px 30px;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 2.8em;
+      margin-bottom: 8px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .header p {
+      font-size: 1.1em;
+      opacity: 0.95;
+      font-weight: 400;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .goal-card {
+      background: white;
+      color: #333;
+      padding: 30px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border: 3px solid;
+    }
+
+    .theme-purple .goal-card { border-color: #667eea; }
+    .theme-ocean .goal-card { border-color: #2193b0; }
+    .theme-green .goal-card { border-color: #11998e; }
+    .theme-sunset .goal-card { border-color: #ff6b6b; }
+    .theme-rose .goal-card { border-color: #ee9ca7; }
+    .theme-navy .goal-card { border-color: #2c3e50; }
+    .theme-orange .goal-card { border-color: #f39c12; }
+    .theme-mint .goal-card { border-color: #56ab2f; }
+
+    .goal-card.on-track { border-color: #11998e; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
+    .goal-card.warning { border-color: #f59e0b; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+    .goal-card.over-budget { border-color: #ef4444; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); }
+
+    .goal-card h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.3em;
+    }
+
+    .goal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 15px;
+    }
+
+    .goal-stat {
+      text-align: center;
+      padding: 15px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 12px;
+    }
+
+    .goal-stat-value {
+      font-size: 2em;
+      font-weight: 800;
+      margin-bottom: 5px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .theme-purple .goal-stat-value { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-ocean .goal-stat-value { background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-green .goal-stat-value { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-sunset .goal-stat-value { background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-rose .goal-stat-value { background: linear-gradient(135deg, #ee9ca7 0%, #ffdde1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-navy .goal-stat-value { background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-orange .goal-stat-value { background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .theme-mint .goal-stat-value { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .goal-stat-label {
+      font-size: 0.85em;
+      color: #666;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card h2 {
+      color: #1a1a1a;
+      margin-bottom: 25px;
+      font-size: 1.4em;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #444;
+      font-weight: 600;
+      font-size: 0.95em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1em;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .chart-container {
+      margin: 25px 0;
+    }
+
+    .category-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 12px;
+    }
+
+    .category-name {
+      width: 130px;
+      font-weight: 600;
+      color: #444;
+      font-size: 0.95em;
+    }
+
+    .bar {
+      flex: 1;
+      height: 40px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      position: relative;
+      transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    }
+
+    .bar:hover {
+      transform: scaleY(1.05);
+    }
+
+    .bar-amount {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-weight: 700;
+      font-size: 0.95em;
+    }
+
+    .expense-list {
+      margin-top: 20px;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px;
+      background: #f9fafb;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      border: 1px solid #f3f4f6;
+    }
+
+    .expense-item:hover {
+      background: #f3f4f6;
+      transform: translateX(2px);
+    }
+
+    .expense-info {
+      flex: 1;
+    }
+
+    .expense-desc {
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+      font-size: 1.05em;
+    }
+
+    .expense-meta {
+      font-size: 0.88em;
+      color: #6b7280;
+    }
+
+    .expense-amount {
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #667eea;
+      margin-right: 18px;
+    }
+
+    .delete-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      padding: 10px 18px;
+      font-size: 0.9em;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+    }
+
+    .delete-btn:hover {
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+
+    .bottom-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 30px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .goal-btn, .personalize-btn, .tips-btn {
+      background: white;
+      color: #667eea;
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+      padding: 16px 24px;
+    }
+
+    .goal-btn:hover, .personalize-btn:hover, .tips-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+      background: white;
+      margin: 8% auto;
+      padding: 35px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 550px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .close {
+      color: #9ca3af;
+      float: right;
+      font-size: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .close:hover {
+      color: #4b5563;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .theme-option {
+      padding: 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      color: white;
+      font-weight: 700;
+      transition: all 0.2s;
+      border: 3px solid transparent;
+      font-size: 0.95em;
+    }
+
+    .theme-option:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    .theme-option.selected {
+      border-color: #1f2937;
+      box-shadow: 0 0 0 2px white, 0 0 0 5px #1f2937;
+    }
+
+    #celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .firework {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .money-sign {
+      position: absolute;
+      font-size: 32px;
+      animation: fall 3s linear;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .tips-content {
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .tip-section {
+      margin-bottom: 18px;
+      padding: 18px;
+      background: #f9fafb;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+    }
+
+    .tip-section h3 {
+      color: #667eea;
+      margin-bottom: 12px;
+      font-size: 1.1em;
+    }
+
+    .tip-section p {
+      color: #4b5563;
+      line-height: 1.6;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 30px;
+      color: #667eea;
+      font-size: 1.05em;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .toggle-btn {
+      padding: 8px 20px;
+      font-size: 0.9em;
+      background: transparent;
+      color: #6b7280;
+      box-shadow: none;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(102, 126, 234, 0.1);
+      transform: none;
+    }
+
+    .toggle-btn.active {
+      background: white;
+      color: #667eea;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .entry-mode {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quick-add-mode {
+      background: #f0f9ff;
+      border: 2px solid #3b82f6;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .quick-add-mode p {
+      color: #1e40af;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .button-group button {
+      flex: 1;
+    }
+
+    .done-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .done-btn:hover {
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .bulk-entry-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .bulk-entry-table th {
+      background: #f9fafb;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 2px solid #e5e7eb;
+      font-size: 0.9em;
+    }
+
+    .bulk-entry-table td {
+      padding: 10px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .bulk-entry-table input,
+    .bulk-entry-table select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 0.95em;
+      transition: all 0.2s;
+    }
+
+    .bulk-entry-table input:focus,
+    .bulk-entry-table select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .bulk-entry-table .remove-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      padding: 6px 12px;
+      font-size: 0.85em;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .add-row-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .add-row-btn:hover {
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .save-all-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      flex: 1;
+    }
+
+    .save-all-btn:hover {
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+
+    .pending-count {
+      background: #eff6ff;
+      border: 2px solid #3b82f6;
+      padding: 10px 15px;
+      border-radius: 10px;
+      color: #1e40af;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    .customize-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      background: transparent;
+      color: #6b7280;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      box-shadow: none;
+    }
+
+    .tab-btn:hover {
+      color: #667eea;
+      background: transparent;
+      transform: none;
+    }
+
+    .tab-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .customize-section {
+      display: none;
+    }
+
+    .customize-section.active {
+      display: block;
+    }
+
+    .customization-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .custom-option {
+      padding: 15px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border: 2px solid #e5e7eb;
+    }
+
+    .custom-option label {
+      display: block;
+      margin-bottom: 10px;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .border-options, .emoji-options, .font-options, .color-options {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .option-box {
+      padding: 12px 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+      font-weight: 600;
+    }
+
+    .option-box:hover {
+      border-color: #667eea;
+      transform: scale(1.05);
+    }
+
+    .option-box.selected {
+      border-color: #667eea;
+      background: #eff6ff;
+      color: #667eea;
+    }
+
+    .emoji-box {
+      font-size: 24px;
+      padding: 10px 15px;
+    }
+
+    .color-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .color-box:hover {
+      transform: scale(1.1);
+    }
+
+    .color-box.selected {
+      border-color: #1f2937;
+      box-shadow: 0 0 0 2px white, 0 0 0 5px #1f2937;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 { font-size: 2.2em; }
+      .goal-stats { grid-template-columns: 1fr; }
+      .bottom-buttons { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="theme-purple">
+  <div id="celebration"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1>My Expense Tracker</h1>
+      <p>Track your expenses and reach your goals</p>
+    </div>
+
+    <div id="goalCard" class="goal-card">
+      <h2 style="color: white; margin-bottom: 15px;">💰 Monthly Goal</h2>
+      <div class="goal-stats">
+        <div class="goal-stat">
+          <div class="goal-stat-value" id="goalAmount">$0</div>
+          <div class="goal-stat-label">Goal</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-value" id="totalSpent">$0</div>
+          <div class="goal-stat-label">Spent</div>
+        </div>
+        <div class="goal-stat">
+          <div class="goal-stat-value" id="remaining">$0</div>
+          <div class="goal-stat-label">Remaining</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h2 style="margin-bottom: 0;">Add Expenses</h2>
+        <div class="view-toggle">
+          <button class="toggle-btn active" onclick="switchEntryMode('single')" id="singleBtn">Single</button>
+          <button class="toggle-btn" onclick="switchEntryMode('quick')" id="quickBtn">Quick Add</button>
+          <button class="toggle-btn" onclick="switchEntryMode('bulk')" id="bulkBtn">Bulk</button>
+        </div>
+      </div>
+      
+      <!-- Single Entry Mode -->
+      <div id="singleMode" class="entry-mode">
+        <form id="expenseForm">
+          <div class="form-group">
+            <label for="amount">Amount ($)</label>
+            <input type="number" id="amount" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" id="description" required>
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Food">Food</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Other">Other</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Subscriptions">Subscriptions</option>
+              <option value="Transportation">Transportation</option>
+            </select>
+          </div>
+          <button type="submit">Add Expense</button>
+        </form>
+      </div>
+
+      <!-- Quick Add Mode -->
+      <div id="quickMode" class="entry-mode" style="display: none;">
+        <div id="quickAddNotice" class="quick-add-mode" style="display: none;">
+          <p>⚡ Quick Add Active - <span id="addedCount">0</span> expenses added</p>
+        </div>
+        <form id="quickForm">
+          <div class="form-group">
+            <label for="quickAmount">Amount ($)</label>
+            <input type="number" id="quickAmount" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="quickDate">Date</label>
+            <input type="date" id="quickDate" required>
+          </div>
+          <div class="form-group">
+            <label for="quickDescription">Description</label>
+            <input type="text" id="quickDescription" required>
+          </div>
+          <div class="form-group">
+            <label for="quickCategory">Category</label>
+            <select id="quickCategory" required>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Food">Food</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Other">Other</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Subscriptions">Subscriptions</option>
+              <option value="Transportation">Transportation</option>
+            </select>
+          </div>
+          <div class="button-group">
+            <button type="submit" id="quickAddBtn">Add Another</button>
+            <button type="button" class="done-btn" id="quickDoneBtn" style="display: none;">Done Adding</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bulk Entry Mode -->
+      <div id="bulkMode" class="entry-mode" style="display: none;">
+        <div id="pendingCount" class="pending-count" style="display: none;">
+          📝 <span id="rowCount">0</span> expenses ready to save
+        </div>
+        <div class="table-container">
+          <table class="bulk-entry-table">
+            <thead>
+              <tr>
+                <th style="width: 120px;">Amount ($)</th>
+                <th style="width: 140px;">Date</th>
+                <th>Description</th>
+                <th style="width: 150px;">Category</th>
+                <th style="width: 80px;"></th>
+              </tr>
+            </thead>
+            <tbody id="bulkTableBody">
+            </tbody>
+          </table>
+        </div>
+        <div class="action-buttons">
+          <button class="add-row-btn" onclick="addRow()">+ Add Row</button>
+          <button class="save-all-btn" onclick="saveAll()">Save All Expenses</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Spending by Category</h2>
+      <div id="chart" class="chart-container"></div>
+    </div>
+
+    <div class="card">
+      <h2>All Expenses</h2>
+      <div id="expenseList" class="expense-list"></div>
+    </div>
+
+    <div class="bottom-buttons">
+      <button class="personalize-btn" onclick="openPersonalize()">🎨 Personalize Profile</button>
+      <button class="tips-btn" onclick="openSpendingTips()">💡 Spending Tips</button>
+      <button class="goal-btn" onclick="openGoalModal()">🎯 Manage Monthly Goal</button>
+    </div>
+  </div>
+
+  <!-- Goal Modal -->
+  <div id="goalModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeGoalModal()">&times;</span>
+      <h2>Set Monthly Goal</h2>
+      <div class="form-group" style="margin-top: 20px;">
+        <label for="goalInput">Monthly Budget Goal ($)</label>
+        <input type="number" id="goalInput" step="0.01" placeholder="e.g., 3000">
+      </div>
+      <button onclick="saveGoal()" style="width: 100%; margin-top: 15px;">Save Goal</button>
+    </div>
+  </div>
+
+  <!-- Personalize Modal -->
+  <div id="personalizeModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closePersonalize()">&times;</span>
+      <h2>Personalize Your Profile</h2>
+      
+      <div class="customize-tabs">
+        <button class="tab-btn active" onclick="switchTab('themes')">Themes</button>
+        <button class="tab-btn" onclick="switchTab('customize')">Customize</button>
+      </div>
+
+      <!-- Themes Section -->
+      <div id="themesSection" class="customize-section active">
+        <div class="theme-grid">
+          <div class="theme-option theme-purple" onclick="selectTheme('purple')" data-theme="purple">
+            Purple
+          </div>
+          <div class="theme-option theme-ocean" onclick="selectTheme('ocean')" data-theme="ocean">
+            Ocean Blue
+          </div>
+          <div class="theme-option theme-green" onclick="selectTheme('green')" data-theme="green">
+            Green
+          </div>
+          <div class="theme-option theme-sunset" onclick="selectTheme('sunset')" data-theme="sunset">
+            Sunset
+          </div>
+          <div class="theme-option theme-rose" onclick="selectTheme('rose')" data-theme="rose">
+            Rose
+          </div>
+          <div class="theme-option theme-navy" onclick="selectTheme('navy')" data-theme="navy">
+            Navy
+          </div>
+          <div class="theme-option theme-orange" onclick="selectTheme('orange')" data-theme="orange">
+            Orange
+          </div>
+          <div class="theme-option theme-mint" onclick="selectTheme('mint')" data-theme="mint">
+            Mint
+          </div>
+        </div>
+      </div>
+
+      <!-- Customize Section -->
+      <div id="customizeSection" class="customize-section">
+        <div class="customization-grid">
+          
+          <div class="custom-option">
+            <label>Card Border Style</label>
+            <div class="border-options">
+              <div class="option-box selected" onclick="selectBorder('rounded')" data-border="rounded">Rounded</div>
+              <div class="option-box" onclick="selectBorder('sharp')" data-border="sharp">Sharp</div>
+              <div class="option-box" onclick="selectBorder('extra-round')" data-border="extra-round">Extra Round</div>
+            </div>
+          </div>
+
+          <div class="custom-option">
+            <label>Profile Emoji</label>
+            <div class="emoji-options">
+              <div class="option-box emoji-box selected" onclick="selectEmoji('💰')" data-emoji="💰">💰</div>
+              <div class="option-box emoji-box" onclick="selectEmoji('💵')" data-emoji="💵">💵</div>
+              <div class="option-box emoji-box" onclick="selectEmoji('💎')" data-emoji="💎">💎</div>
+              <div class="option-box emoji-box" onclick="selectEmoji('🎯')" data-emoji="🎯">🎯</div>
+              <div class="option-box emoji-box" onclick="selectEmoji('📊')" data-emoji="📊">📊</div>
+              <div class="option-box emoji-box" onclick="selectEmoji('🚀')" data-emoji="🚀">🚀</div>
+            </div>
+          </div>
+
+          <div class="custom-option">
+            <label>Font Style</label>
+            <div class="font-options">
+              <div class="option-box selected" onclick="selectFont('system')" data-font="system">System</div>
+              <div class="option-box" onclick="selectFont('modern')" data-font="modern">Modern</div>
+              <div class="option-box" onclick="selectFont('classic')" data-font="classic">Classic</div>
+            </div>
+          </div>
+
+          <div class="custom-option">
+            <label>Chart Color</label>
+            <div class="color-options">
+              <div class="color-box selected" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="selectChartColor('purple')" data-color="purple"></div>
+              <div class="color-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);" onclick="selectChartColor('pink')" data-color="pink"></div>
+              <div class="color-box" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);" onclick="selectChartColor('blue')" data-color="blue"></div>
+              <div class="color-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);" onclick="selectChartColor('green')" data-color="green"></div>
+              <div class="color-box" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);" onclick="selectChartColor('sunset')" data-color="sunset"></div>
+              <div class="color-box" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);" onclick="selectChartColor('ocean')" data-color="ocean"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spending Tips Modal -->
+  <div id="tipsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeTips()">&times;</span>
+      <h2>💡 AI Spending Analysis</h2>
+      <div id="tipsContent" class="tips-content">
+        <div class="loading">Analyzing your spending patterns...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let data = {
+      expenses: [], 
+      theme: 'purple', 
+      celebratedThisMonth: false,
+      customization: {
+        border: 'rounded',
+        emoji: '💰',
+        font: 'system',
+        chartColor: 'purple'
+      }
+    };
+    let monthlyGoal = 0;
+    let entryMode = 'single'; // single, quick, or bulk
+    let quickAddCount = 0;
+    let bulkRowCounter = 0;
+
+    // Load data from storage
+    async function loadData() {
+      try {
+        const dataResult = await window.storage.get('expenseData');
+        if (dataResult) {
+          const loadedData = JSON.parse(dataResult.value);
+          // Ensure customization exists for backward compatibility
+          if (!loadedData.customization) {
+            loadedData.customization = {
+              border: 'rounded',
+              emoji: '💰',
+              font: 'system',
+              chartColor: 'purple'
+            };
+          }
+          data = loadedData;
+        }
+
+        const goalResult = await window.storage.get('monthlyGoal');
+        if (goalResult) {
+          monthlyGoal = parseFloat(goalResult.value);
+        }
+
+        checkCelebration();
+      } catch (error) {
+        console.log('No previous data found');
+      }
+
+      applyThemeAndCustomizations();
+      updateDisplay();
+    }
+
+    // Save data to storage
+    async function saveData() {
+      try {
+        await window.storage.set('expenseData', JSON.stringify(data));
+        await window.storage.set('monthlyGoal', monthlyGoal.toString());
+      } catch (error) {
+        console.error('Failed to save data:', error);
+      }
+    }
+
+    // Check for celebration on 1st of month
+    function checkCelebration() {
+      const today = new Date();
+      const isFirstOfMonth = today.getDate() === 1;
+      
+      if (isFirstOfMonth) {
+        const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        const totalSpent = getTotalForMonth(lastMonth);
+        
+        if (monthlyGoal > 0 && totalSpent <= monthlyGoal) {
+          if (!data.celebratedThisMonth) {
+            celebrate();
+            data.celebratedThisMonth = true;
+            saveData();
+          }
+        }
+      } else {
+        // Reset celebration flag if not 1st of month
+        if (data.celebratedThisMonth) {
+          data.celebratedThisMonth = false;
+          saveData();
+        }
+      }
+    }
+
+    // Celebration animation
+    function celebrate() {
+      const celebration = document.getElementById('celebration');
+      celebration.innerHTML = '';
+
+      // Create fireworks
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          createFirework();
+        }, i * 100);
+      }
+
+      // Create falling money signs
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          createMoneySign();
+        }, i * 200);
+      }
+
+      // Clear after 5 seconds
+      setTimeout(() => {
+        celebration.innerHTML = '';
+      }, 5000);
+    }
+
+    function createFirework() {
+      const celebration = document.getElementById('celebration');
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight * 0.7;
+
+      for (let i = 0; i < 8; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'firework';
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+        particle.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        
+        const angle = (i * 45) * Math.PI / 180;
+        const velocity = 100 + Math.random() * 100;
+        const vx = Math.cos(angle) * velocity;
+        const vy = Math.sin(angle) * velocity;
+
+        celebration.appendChild(particle);
+
+        let time = 0;
+        const animation = setInterval(() => {
+          time += 0.05;
+          particle.style.left = (x + vx * time) + 'px';
+          particle.style.top = (y + vy * time + 50 * time * time) + 'px';
+          particle.style.opacity = 1 - time / 2;
+
+          if (time >= 2) {
+            clearInterval(animation);
+            particle.remove();
+          }
+        }, 50);
+      }
+    }
+
+    function createMoneySign() {
+      const celebration = document.getElementById('celebration');
+      const money = document.createElement('div');
+      money.className = 'money-sign';
+      money.textContent = '💵';
+      money.style.left = Math.random() * window.innerWidth + 'px';
+      money.style.top = '-50px';
+      celebration.appendChild(money);
+
+      setTimeout(() => {
+        money.remove();
+      }, 3000);
+    }
+
+    function applyThemeAndCustomizations() {
+      // Apply theme
+      const theme = data.theme;
+      document.body.className = `theme-${theme}`;
+      
+      // Apply customizations
+      const custom = data.customization;
+      
+      // Apply border style
+      const cards = document.querySelectorAll('.card, .goal-card');
+      cards.forEach(card => {
+        card.style.borderRadius = custom.border === 'sharp' ? '5px' : 
+                                   custom.border === 'extra-round' ? '30px' : '20px';
+      });
+
+      // Apply font
+      if (custom.font === 'modern') {
+        document.body.style.fontFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+      } else if (custom.font === 'classic') {
+        document.body.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+      } else {
+        document.body.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      }
+    }
+
+    function toggleView(view) {
+      // Removed - no longer needed for single user
+    }
+
+    function switchTab(tab) {
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      // Show/hide sections
+      document.getElementById('themesSection').classList.toggle('active', tab === 'themes');
+      document.getElementById('customizeSection').classList.toggle('active', tab === 'customize');
+    }
+
+    function selectBorder(border) {
+      data.customization.border = border;
+      
+      document.querySelectorAll('.border-options .option-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.border === border);
+      });
+      
+      applyThemeAndCustomizations();
+      saveData();
+    }
+
+    function selectEmoji(emoji) {
+      data.customization.emoji = emoji;
+      
+      document.querySelectorAll('.emoji-options .option-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.emoji === emoji);
+      });
+      
+      saveData();
+    }
+
+    function selectFont(font) {
+      data.customization.font = font;
+      
+      document.querySelectorAll('.font-options .option-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.font === font);
+      });
+      
+      applyThemeAndCustomizations();
+      saveData();
+    }
+
+    function selectChartColor(color) {
+      data.customization.chartColor = color;
+      
+      document.querySelectorAll('.color-options .color-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.color === color);
+      });
+      
+      updateChart();
+      saveData();
+    }
+
+    function getChartGradient(color) {
+      const gradients = {
+        purple: 'linear-gradient(90deg, #667eea 0%, #764ba2 100%)',
+        pink: 'linear-gradient(90deg, #f093fb 0%, #f5576c 100%)',
+        blue: 'linear-gradient(90deg, #4facfe 0%, #00f2fe 100%)',
+        green: 'linear-gradient(90deg, #43e97b 0%, #38f9d7 100%)',
+        sunset: 'linear-gradient(90deg, #fa709a 0%, #fee140 100%)',
+        ocean: 'linear-gradient(90deg, #30cfd0 0%, #330867 100%)'
+      };
+      return gradients[color] || gradients.purple;
+    }
+
+    function updateDisplay() {
+      const today = new Date();
+      const total = getTotalForMonth(today);
+      
+      // Update goal card
+      document.getElementById('goalAmount').textContent = `$${monthlyGoal.toFixed(2)}`;
+      document.getElementById('totalSpent').textContent = `$${total.toFixed(2)}`;
+      
+      const remaining = monthlyGoal - total;
+      document.getElementById('remaining').textContent = `$${remaining.toFixed(2)}`;
+
+      // Update goal card color
+      const goalCard = document.getElementById('goalCard');
+      goalCard.classList.remove('on-track', 'warning', 'over-budget');
+      if (monthlyGoal > 0) {
+        const percentage = (total / monthlyGoal) * 100;
+        if (percentage >= 100) {
+          goalCard.classList.add('over-budget');
+        } else if (percentage >= 80) {
+          goalCard.classList.add('warning');
+        } else {
+          goalCard.classList.add('on-track');
+        }
+      }
+
+      // Update chart
+      updateChart();
+      
+      // Update expense list
+      updateExpenseList();
+    }
+
+    function getTotalForMonth(date) {
+      const month = date.getMonth();
+      const year = date.getFullYear();
+      
+      return data.expenses
+        .filter(expense => {
+          const expenseDate = new Date(expense.date);
+          return expenseDate.getMonth() === month && expenseDate.getFullYear() === year;
+        })
+        .reduce((sum, expense) => sum + expense.amount, 0);
+    }
+
+    function updateChart() {
+      const chart = document.getElementById('chart');
+      const expenses = data.expenses;
+      
+      const categoryTotals = {};
+      expenses.forEach(expense => {
+        categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+      });
+
+      const maxAmount = Math.max(...Object.values(categoryTotals), 1);
+      
+      chart.innerHTML = '';
+      const categories = ['Bills', 'Entertainment', 'Food', 'Insurance', 'Other', 'Shopping', 'Subscriptions', 'Transportation'];
+      
+      const chartColor = data.customization.chartColor;
+      const gradient = getChartGradient(chartColor);
+      
+      categories.forEach(category => {
+        const amount = categoryTotals[category] || 0;
+        if (amount > 0) {
+          const barDiv = document.createElement('div');
+          barDiv.className = 'category-bar';
+          
+          const width = (amount / maxAmount) * 100;
+          
+          barDiv.innerHTML = `
+            <div class="category-name">${category}</div>
+            <div class="bar" style="width: ${width}%; background: ${gradient};">
+              <span class="bar-amount">$${amount.toFixed(2)}</span>
+            </div>
+          `;
+          
+          chart.appendChild(barDiv);
+        }
+      });
+
+      if (Object.keys(categoryTotals).length === 0) {
+        chart.innerHTML = '<p style="text-align: center; color: #999;">No expenses yet</p>';
+      }
+    }
+
+    function updateExpenseList() {
+      const list = document.getElementById('expenseList');
+      const expenses = [...data.expenses].reverse();
+      
+      list.innerHTML = '';
+      
+      expenses.forEach((expense, index) => {
+        const actualIndex = data.expenses.length - 1 - index;
+        const div = document.createElement('div');
+        div.className = 'expense-item';
+        div.innerHTML = `
+          <div class="expense-info">
+            <div class="expense-desc">${expense.description}</div>
+            <div class="expense-meta">${expense.category} • ${expense.date}</div>
+          </div>
+          <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+          <button class="delete-btn" onclick="deleteExpense(${actualIndex})">Delete</button>
+        `;
+        list.appendChild(div);
+      });
+
+      if (expenses.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #999;">No expenses yet</p>';
+      }
+    }
+
+    function switchEntryMode(mode) {
+      entryMode = mode;
+      
+      // Update button states
+      document.getElementById('singleBtn').classList.toggle('active', mode === 'single');
+      document.getElementById('quickBtn').classList.toggle('active', mode === 'quick');
+      document.getElementById('bulkBtn').classList.toggle('active', mode === 'bulk');
+      
+      // Show/hide modes
+      document.getElementById('singleMode').style.display = mode === 'single' ? 'block' : 'none';
+      document.getElementById('quickMode').style.display = mode === 'quick' ? 'block' : 'none';
+      document.getElementById('bulkMode').style.display = mode === 'bulk' ? 'block' : 'none';
+      
+      // Initialize bulk mode if switching to it
+      if (mode === 'bulk' && document.getElementById('bulkTableBody').children.length === 0) {
+        addRow();
+      }
+    }
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const amount = parseFloat(document.getElementById('amount').value);
+      const date = document.getElementById('date').value;
+      const description = document.getElementById('description').value;
+      const category = document.getElementById('category').value;
+      
+      data.expenses.push({ amount, date, description, category });
+      
+      saveData();
+      updateDisplay();
+      
+      e.target.reset();
+      document.getElementById('date').valueAsDate = new Date();
+    });
+
+    function deleteExpense(index) {
+      data.expenses.splice(index, 1);
+      saveData();
+      updateDisplay();
+    }
+
+    // Quick Add Mode Handler
+    document.getElementById('quickForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const amount = parseFloat(document.getElementById('quickAmount').value);
+      const date = document.getElementById('quickDate').value;
+      const description = document.getElementById('quickDescription').value;
+      const category = document.getElementById('quickCategory').value;
+      
+      data.expenses.push({ amount, date, description, category });
+      quickAddCount++;
+      
+      // Show quick add UI
+      document.getElementById('quickAddNotice').style.display = 'block';
+      document.getElementById('quickDoneBtn').style.display = 'block';
+      document.getElementById('addedCount').textContent = quickAddCount;
+      
+      saveData();
+      updateDisplay();
+      
+      // Clear form but keep date and category
+      const currentDate = document.getElementById('quickDate').value;
+      const currentCategory = document.getElementById('quickCategory').value;
+      e.target.reset();
+      document.getElementById('quickDate').value = currentDate;
+      document.getElementById('quickCategory').value = currentCategory;
+      
+      // Focus on amount field
+      document.getElementById('quickAmount').focus();
+    });
+
+    document.getElementById('quickDoneBtn').addEventListener('click', () => {
+      // Reset quick add mode
+      quickAddCount = 0;
+      document.getElementById('quickAddNotice').style.display = 'none';
+      document.getElementById('quickDoneBtn').style.display = 'none';
+      document.getElementById('quickForm').reset();
+      document.getElementById('quickDate').valueAsDate = new Date();
+    });
+
+    // Bulk Entry Functions
+    function addRow() {
+      const tbody = document.getElementById('bulkTableBody');
+      const row = document.createElement('tr');
+      const rowId = bulkRowCounter++;
+      const today = new Date().toISOString().split('T')[0];
+      
+      row.innerHTML = `
+        <td><input type="number" step="0.01" placeholder="0.00" id="bulk-amount-${rowId}"></td>
+        <td><input type="date" value="${today}" id="bulk-date-${rowId}"></td>
+        <td><input type="text" placeholder="Description" id="bulk-desc-${rowId}"></td>
+        <td>
+          <select id="bulk-category-${rowId}">
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Food">Food</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Other">Other</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Subscriptions">Subscriptions</option>
+            <option value="Transportation">Transportation</option>
+          </select>
+        </td>
+        <td><button class="remove-btn" onclick="removeRow(this)">Remove</button></td>
+      `;
+      
+      tbody.appendChild(row);
+      updatePendingCount();
+      
+      // Focus on the amount field
+      setTimeout(() => {
+        document.getElementById(`bulk-amount-${rowId}`)?.focus();
+      }, 50);
+    }
+
+    function removeRow(btn) {
+      btn.closest('tr').remove();
+      updatePendingCount();
+    }
+
+    function updatePendingCount() {
+      const rowCount = document.getElementById('bulkTableBody').children.length;
+      const countDisplay = document.getElementById('pendingCount');
+      
+      if (rowCount > 0) {
+        countDisplay.style.display = 'block';
+        document.getElementById('rowCount').textContent = rowCount;
+      } else {
+        countDisplay.style.display = 'none';
+      }
+    }
+
+    function saveAll() {
+      const tbody = document.getElementById('bulkTableBody');
+      const rows = tbody.querySelectorAll('tr');
+      
+      if (rows.length === 0) {
+        alert('Please add at least one expense row');
+        return;
+      }
+
+      let savedCount = 0;
+      const newExpenses = [];
+
+      rows.forEach((row) => {
+        const inputs = row.querySelectorAll('input, select');
+        const amount = parseFloat(inputs[0].value);
+        const date = inputs[1].value;
+        const description = inputs[2].value;
+        const category = inputs[3].value;
+
+        if (amount && date && description && category) {
+          newExpenses.push({ amount, date, description, category });
+          savedCount++;
+        }
+      });
+
+      if (savedCount === 0) {
+        alert('Please fill in all fields for at least one expense');
+        return;
+      }
+
+      // Add all valid expenses
+      data.expenses.push(...newExpenses);
+
+      // Clear the table
+      tbody.innerHTML = '';
+      updatePendingCount();
+      saveData();
+      updateDisplay();
+
+      // Add one new empty row
+      addRow();
+    }
+
+    function openGoalModal() {
+      document.getElementById('goalModal').style.display = 'block';
+      document.getElementById('goalInput').value = monthlyGoal || '';
+    }
+
+    function closeGoalModal() {
+      document.getElementById('goalModal').style.display = 'none';
+    }
+
+    function saveGoal() {
+      const goalInput = document.getElementById('goalInput').value;
+      monthlyGoal = parseFloat(goalInput) || 0;
+      saveData();
+      updateDisplay();
+      closeGoalModal();
+    }
+
+    function openPersonalize() {
+      document.getElementById('personalizeModal').style.display = 'block';
+      
+      const custom = data.customization;
+      
+      // Highlight current theme
+      document.querySelectorAll('.theme-option').forEach(option => {
+        option.classList.remove('selected');
+        if (option.dataset.theme === data.theme) {
+          option.classList.add('selected');
+        }
+      });
+
+      // Highlight current border
+      document.querySelectorAll('.border-options .option-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.border === custom.border);
+      });
+
+      // Highlight current emoji
+      document.querySelectorAll('.emoji-options .option-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.emoji === custom.emoji);
+      });
+
+      // Highlight current font
+      document.querySelectorAll('.font-options .option-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.font === custom.font);
+      });
+
+      // Highlight current chart color
+      document.querySelectorAll('.color-options .color-box').forEach(box => {
+        box.classList.toggle('selected', box.dataset.color === custom.chartColor);
+      });
+    }
+
+    function closePersonalize() {
+      document.getElementById('personalizeModal').style.display = 'none';
+    }
+
+    function selectTheme(theme) {
+      data.theme = theme;
+      document.body.className = `theme-${theme}`;
+      
+      // Update selected state
+      document.querySelectorAll('.theme-option').forEach(option => {
+        option.classList.remove('selected');
+        if (option.dataset.theme === theme) {
+          option.classList.add('selected');
+        }
+      });
+      
+      saveData();
+    }
+
+    async function openSpendingTips() {
+      document.getElementById('tipsModal').style.display = 'block';
+      document.getElementById('tipsContent').innerHTML = '<div class="loading">Analyzing your spending patterns...</div>';
+      
+      // Prepare expense data for AI analysis
+      const expenses = data.expenses;
+      const categoryTotals = {};
+      let totalSpent = 0;
+      
+      expenses.forEach(expense => {
+        categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+        totalSpent += expense.amount;
+      });
+
+      const expensesSummary = Object.entries(categoryTotals)
+        .map(([category, amount]) => `${category}: $${amount.toFixed(2)}`)
+        .join(', ');
+
+      try {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 1000,
+            messages: [
+              {
+                role: "user",
+                content: `You are a financial advisor analyzing spending habits. Based on the following expense data, provide 3-4 specific, actionable tips to save money. Be friendly and encouraging.
+
+Expense breakdown: ${expensesSummary}
+Total spent: $${totalSpent.toFixed(2)}
+Monthly goal: $${monthlyGoal.toFixed(2)}
+Number of transactions: ${expenses.length}
+
+Provide your analysis in this format:
+1. Overview: Brief summary of spending patterns
+2. Top Savings Opportunity: The biggest area where they can save
+3. Smart Habits: What they're doing well
+4. Action Steps: 2-3 specific things they can do this month
+
+Keep it concise, specific, and actionable.`
+              }
+            ]
+          })
+        });
+
+        const aiData = await response.json();
+        const analysis = aiData.content.find(item => item.type === "text")?.text || "Unable to generate analysis.";
+        
+        // Format the analysis
+        const sections = analysis.split('\n\n');
+        let formattedHTML = '';
+        
+        sections.forEach(section => {
+          if (section.trim()) {
+            const lines = section.split('\n');
+            const title = lines[0].replace(/^\d+\.\s*/, '').replace(/[*:]/g, '').trim();
+            const content = lines.slice(1).join('<br>');
+            
+            formattedHTML += `
+              <div class="tip-section">
+                <h3>${title}</h3>
+                <p>${content || lines[0]}</p>
+              </div>
+            `;
+          }
+        });
+
+        document.getElementById('tipsContent').innerHTML = formattedHTML;
+        
+      } catch (error) {
+        document.getElementById('tipsContent').innerHTML = `
+          <div class="tip-section">
+            <h3>Analysis Tips</h3>
+            <p>Track your expenses regularly to identify patterns and opportunities to save. Focus on your largest spending categories first for the biggest impact.</p>
+          </div>
+        `;
+      }
+    }
+
+    function closeTips() {
+      document.getElementById('tipsModal').style.display = 'none';
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+      }
+    }
+
+    // Initialize
+    document.getElementById('date').valueAsDate = new Date();
+    loadData().then(() => {
+      applyThemeAndCustomizations();
+    });
+  </script>
+</body>
+</html>
